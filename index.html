@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif Geometri - SMAN 1 Nabire</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout Utama 16:9 Container */
+        .app-container {
+            width: 100vw;
+            height: 100vh;
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 16/9;
+            margin: 0 auto;
+            position: relative;
+            background-color: #0f172a;
+            border-radius: 0px;
+            overflow: hidden;
+            display: block;
+        }
+
+        /* HEADER */
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8vh;
+            background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 2px solid #334155;
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .header-table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-left {
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .header-left h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 0.5px;
+        }
+
+        .header-left p {
+            margin: 2px 0 0 0;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .header-right {
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .header-right .author {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .header-right .status {
+            margin: 2px 0 0 0;
+            font-size: 0.75rem;
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        /* SPLIT SCREEN LAYOUT */
+        .main-content {
+            position: absolute;
+            top: 8vh;
+            bottom: 6vh;
+            left: 0;
+            width: 100%;
+        }
+
+        .content-table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        /* KIRI: Konten Pembelajaran */
+        .left-pane {
+            width: 50%;
+            height: 100%;
+            vertical-align: top;
+            background-color: #1e293b;
+            border-right: 2px solid #334155;
+            padding: 0;
+            position: relative;
+        }
+
+        /* KANAN: Iframe Viewport */
+        .right-pane {
+            width: 50%;
+            height: 100%;
+            vertical-align: top;
+            background-color: #020617;
+            padding: 0;
+            position: relative;
+        }
+
+        .iframe-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #020617;
+        }
+
+        /* TAB SYSTEM (SISI KIRI) */
+        .tab-navigation {
+            width: 100%;
+            background-color: #0f172a;
+            border-bottom: 2px solid #334155;
+        }
+
+        .tab-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tab-btn {
+            width: 33.33%;
+            padding: 12px 10px;
+            text-align: center;
+            background-color: #0f172a;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background-color: #1e293b;
+            color: #f1f5f9;
+        }
+
+        .tab-btn.active {
+            color: #38bdf8;
+            border-bottom: 3px solid #38bdf8;
+            background-color: #1e293b;
+        }
+
+        /* PANEL KONTEN DINAMIS */
+        .panel-viewport {
+            position: absolute;
+            top: 50px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .content-panel {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .content-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TYPOGRAPHY & BOXES INSIDE PANELS */
+        h2 {
+            font-size: 1.3rem;
+            color: #38bdf8;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-left: 4px solid #38bdf8;
+            padding-left: 10px;
+        }
+
+        p, li {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        ul, ol {
+            margin-top: 5px;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .formula-box {
+            background-color: #020617;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #f1f5f9;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        /* SOAL EVALUASI STYLING */
+        .question-box {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #f1f5f9;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .options-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .option-row {
+            cursor: pointer;
+        }
+
+        .option-cell {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            padding: 12px 15px;
+            border-radius: 6px;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .option-row:hover .option-cell {
+            background-color: #334155;
+            border-color: #64748b;
+            color: #f1f5f9;
+        }
+
+        .option-row.selected .option-cell {
+            background-color: #1e3a8a;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+        
+        .option-row.correct .option-cell {
+            background-color: #064e3b;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+
+        .quiz-actions {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .btn {
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #0ea5e9;
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+            color: #f1f5f9;
+            margin-right: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #334155;
+        }
+
+        /* FOOTER */
+        footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 6vh;
+            background-color: #0f172a;
+            border-top: 2px solid #334155;
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .footer-table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+        }
+
+        .footer-left {
+            text-align: left;
+            vertical-align: middle;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .footer-right {
+            text-align: right;
+            vertical-align: middle;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        /* Custom Scrollbar for Right Pane / Left Pane */
+        .panel-viewport::-webkit-scrollbar {
+            width: 6px;
+        }
+        .panel-viewport::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .panel-viewport::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        .panel-viewport::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER UTAMA -->
+        <header>
+            <table class="header-table">
+                <tr>
+                    <td class="header-left">
+                        <h1>MEDIA PEMBELAJARAN INTERAKTIF: GEOMETRI RUANG</h1>
+                        <p>Fase F (Kelas XI SMA) • SMAN 1 Nabire</p>
+                    </td>
+                    <td class="header-right">
+                        <p class="author">Penyusun: <strong>Riswan Andika, S.Pd.</strong></p>
+                        <p class="status">🟢 Assemblr Edu Terhubung</p>
+                    </td>
+                </tr>
+            </table>
+        </header>
+
+        <!-- KONTEN UTAMA SPLIT SCREEN -->
+        <div class="main-content">
+            <table class="content-table">
+                <tr>
+                    <!-- SEPARUH KIRI: Materi & Soal -->
+                    <td class="left-pane">
+                        
+                        <!-- Navigasi Tab Baku -->
+                        <div class="tab-navigation">
+                            <table class="tab-table">
+                                <tr>
+                                    <td class="tab-btn active" onclick="switchTab('tujuan')">Tujuan</td>
+                                    <td class="tab-btn" onclick="switchTab('materi')">Uraian Materi</td>
+                                    <td class="tab-btn" onclick="switchTab('evaluasi')">Evaluasi (Soal 1)</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Ruang Isi Konten -->
+                        <div class="panel-viewport">
+                            
+                            <!-- TAB 1: TUJUAN PEMBELAJARAN -->
+                            <div id="panel-tujuan" class="content-panel active">
+                                <h2>Tujuan Pembelajaran (Fase F)</h2>
+                                <div class="card">
+                                    <p>Setelah mempelajari modul geometri ruang dan berinteraksi dengan simulasi 3D di sebelah kanan, siswa diharapkan mampu:</p>
+                                    <ol>
+                                        <li>Mendeskripsikan unsur-unsur ruang (titik, garis, dan bidang) pada bangun ruang tiga dimensi dengan tepat.</li>
+                                        <li>Menentukan dan menghitung jarak antar titik dalam ruang dimensi tiga secara akurat.</li>
+                                        <li>Menentukan dan menghitung jarak dari sebuah titik ke garis lurus pada objek geometri ruang menggunakan teorema pendukung.</li>
+                                        <li>Menentukan dan menganalisis jarak dari titik ke bidang datar pada kubus dan limas melalui pendekatan proyeksi tegak lurus.</li>
+                                    </ol>
+                                </div>
+                                <div class="card" style="border-left: 4px solid #38bdf8;">
+                                    <p style="margin:0; font-weight:600; color:#38bdf8;">Petunjuk Belajar:</p>
+                                    <p style="margin:5px 0 0 0; font-size:0.9rem;">Gunakan mouse atau gestur sentuh pada layar sebelah kanan untuk memutar, memperbesar (zoom), dan meneliti model jaring-jaring/objek 3D dari Assemblr Edu guna membantu memvisualisasikan abstrak spasial objek.</p>
+                                </div>
+                            </div>
+
+                            <!-- TAB 2: URAIAN MATERI -->
+                            <div id="panel-materi" class="content-panel">
+                                <h2>A. Jarak Titik ke Titik dalam Ruang</h2>
+                                <p>Jarak antara dua titik dalam ruang adalah <strong>panjang ruas garis terpendek</strong> yang menghubungkan kedua titik tersebut. Untuk menentukan nilainya, kita sering kali memanfaatkan bantuan Segitiga Siku-siku lalu menerapkan <strong>Teorema Pythagoras</strong>.</p>
+                                
+                                <div class="formula-box">
+                                    d = √(Δx² + Δy² + Δz²) &nbsp; atau &nbsp; c = √(a² + b²)
+                                </div>
+
+                                <h2>B. Jarak Titik ke Garis</h2>
+                                <p>Jarak titik <em>A</em> ke garis <em>g</em> adalah panjang ruas garis yang ditarik dari titik <em>A</em> dan <strong>tegak lurus</strong> terhadap garis <em>g</em>. Proyeksi titik <em>A</em> pada garis <em>g</em> (misal titik <em>A'</em>) merupakan basis jarak terdekat tersebut.</p>
+                                
+                                <h2>C. Jarak Titik ke Bidang</h2>
+                                <p>Jarak antara titik <em>A</em> ke bidang <em>Ω</em> adalah panjang ruas garis tegak lurus yang menghubungkan titik <em>A</em> dengan titik potong hasil proyeksinya pada bidang <em>Ω</em>.</p>
+                                
+                                <div class="card">
+                                    <p style="margin:0; color:#e2e8f0;"><strong>💡 Eksplorasi 3D:</strong> Silakan putar model kubus di panel kanan. Amati bagaimana garis diagonal ruang terbentuk dari perpaduan komponen proyeksi alas dan tinggi ruang.</p>
+                                </div>
+                            </div>
+
+                            <!-- TAB 3: EVALUASI (CONTOH SOAL PILIHAN GANDA) -->
+                            <div id="panel-evaluasi" class="content-panel">
+                                <h2>Evaluasi Mandiri Matematika</h2>
+                                <div class="question-box">
+                                    <strong>Soal 1 dari 10:</strong><br>
+                                    Diketahui kubus ABCD.EFGH dengan panjang rusuk 6 cm. Jarak antara titik A ke garis perpotongan diagonal bidang atas HF adalah...
+                                </div>
+
+                                <table class="options-table">
+                                    <tr class="option-row" onclick="selectOption(this)">
+                                        <td class="option-cell"><strong>A.</strong> &nbsp; 3√2 cm</td>
+                                    </tr>
+                                    <tr class="option-row" id="correct-ans" onclick="selectOption(this, true)">
+                                        <td class="option-cell"><strong>B.</strong> &nbsp; 3√6 cm  <span style="color:#64748b; font-size:0.8rem;">(Kunci Jawaban)</span></td>
+                                    </tr>
+                                    <tr class="option-row" onclick="selectOption(this)">
+                                        <td class="option-cell"><strong>C.</strong> &nbsp; 6√2 cm</td>
+                                    </tr>
+                                    <tr class="option-row" onclick="selectOption(this)">
+                                        <td class="option-cell"><strong>D.</strong> &nbsp; 6√3 cm</td>
+                                    </tr>
+                                    <tr class="option-row" onclick="selectOption(this)">
+                                        <td class="option-cell"><strong>E.</strong> &nbsp; 6√6 cm</td>
+                                    </tr>
+                                </table>
+
+                                <div class="quiz-actions">
+                                    <button class="btn btn-secondary" onclick="resetQuiz()">Riset Jawaban</button>
+                                    <button class="btn" onclick="checkAnswer()">Kunci & Jawab</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <!-- SEPARUH KANAN: Embed Full Viewport Assemblr Edu -->
+                    <td class="right-pane">
+                        <div class="iframe-container">
+                            <!-- Fitur dikosongkan untuk embed iframe sesuai instruksi, src disematkan langsung -->
+                            <iframe 
+                                src="https://asblr.com/1gTA3E" 
+                                allowfullscreen="true" 
+                                allow="xr-spatial-tracking; gyroscope; accelerometer; magnetometer;">
+                            </iframe>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- FOOTER UTAMA -->
+        <footer>
+            <table class="footer-table">
+                <tr>
+                    <td class="footer-left">
+                        Status Media: <span>Aktif</span> | Mode Presentasi: 16:9 Adaptif
+                    </td>
+                    <td class="footer-right">
+                        &copy; 2026 SMAN 1 Nabire • Riswan Andika, S.Pd. All Rights Reserved.
+                    </td>
+                </tr>
+            </table>
+        </footer>
+
+    </div>
+
+    <!-- JAVASCRIPT UNTUK INTERAKSI MOCKUP -->
+    <script>
+        function switchTab(tabId) {
+            // Nonaktifkan semua tab button
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Nonaktifkan semua panel konten
+            const panels = document.querySelectorAll('.content-panel');
+            panels.forEach(panel => panel.classList.remove('active'));
+
+            // Aktifkan tab & panel terpilih
+            if(tabId === 'tujuan') {
+                buttons[0].classList.add('active');
+                document.getElementById('panel-tujuan').classList.add('active');
+            } else if(tabId === 'materi') {
+                buttons[1].classList.add('active');
+                document.getElementById('panel-materi').classList.add('active');
+            } else if(tabId === 'evaluasi') {
+                buttons[2].classList.add('active');
+                document.getElementById('panel-evaluasi').classList.add('active');
+            }
+        }
+
+        let isCorrect = false;
+        function selectOption(element, correct = false) {
+            const rows = document.querySelectorAll('.option-row');
+            rows.forEach(row => row.classList.remove('selected', 'correct'));
+            
+            element.classList.add('selected');
+            isCorrect = correct;
+        }
+
+        function checkAnswer() {
+            const selected = document.querySelector('.option-row.selected');
+            if(!selected) {
+                alert('Silakan pilih salah satu opsi jawaban terlebih dahulu!');
+                return;
+            }
+            
+            // Highlight jawaban yang benar
+            document.getElementById('correct-ans').classList.add('correct');
+            
+            if(isCorrect) {
+                alert('Luar biasa! Jawaban Anda Tepat. Analisis spasial Anda berfungsi dengan baik.');
+            } else {
+                alert('Jawaban kurang tepat. Gunakan fitur manipulasi objek 3D di sisi kanan untuk mempermudah mencari tinggi segitiga siku-siku.');
+            }
+        }
+
+        function resetQuiz() {
+            const rows = document.querySelectorAll('.option-row');
+            rows.forEach(row => row.classList.remove('selected', 'correct'));
+            isCorrect = false;
+        }
+    </script>
+</body>
+</html>
